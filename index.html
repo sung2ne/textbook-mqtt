@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>MQTT WebSocket Test</title>
+</head>
+<body>
+<h1>MQTT WebSocket Test</h1>
+<p>연결 상태: <span id="status">대기 중</span></p>
+<pre id="log"></pre>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script>
+const statusEl = document.getElementById('status');
+const logEl = document.getElementById('log');
+
+function log(line) {
+  logEl.textContent += line + '\n';
+}
+
+const client = mqtt.connect('ws://localhost:9001/mqtt', {
+  clientId: 'browser-' + Math.random().toString(16).slice(2, 8),
+  username: 'testuser',
+  password: 'testpass',
+  clean: true,
+  reconnectPeriod: 2000,
+});
+
+client.on('connect', () => {
+  statusEl.textContent = '연결됨';
+  log('[connect] ok');
+  client.subscribe('sensors/#', { qos: 1 }, (err) => {
+    if (err) {
+      log('[subscribe] error: ' + err.message);
+    } else {
+      log('[subscribe] sensors/#');
+    }
+  });
+});
+
+client.on('message', (topic, payload) => {
+  log('[message] ' + topic + ' -> ' + payload.toString());
+});
+
+client.on('reconnect', () => {
+  statusEl.textContent = '재연결 중';
+});
+
+client.on('error', (err) => {
+  log('[error] ' + err.message);
+});
+</script>
+</body>
+</html>
