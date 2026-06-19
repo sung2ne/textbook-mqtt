@@ -2,53 +2,47 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>MQTT WebSocket Test</title>
+<title>실시간 센서 대시보드</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>MQTT WebSocket Test</h1>
-<p>연결 상태: <span id="status">대기 중</span></p>
-<pre id="log"></pre>
+<header>
+  <h1>실시간 센서 대시보드</h1>
+  <div class="status">
+    브로커:
+    <span id="broker">ws://localhost:9001/mqtt</span>
+    <span id="connection" class="badge">대기</span>
+  </div>
+</header>
+
+<main>
+  <section class="cards">
+    <div class="card">
+      <h2>온도</h2>
+      <p class="value"><span id="temperature">--</span> °C</p>
+    </div>
+    <div class="card">
+      <h2>습도</h2>
+      <p class="value"><span id="humidity">--</span> %</p>
+    </div>
+    <div class="card">
+      <h2>마지막 수신</h2>
+      <p class="value"><span id="lastSeen">--</span></p>
+    </div>
+  </section>
+
+  <section class="chart">
+    <canvas id="chart" width="800" height="300"></canvas>
+  </section>
+
+  <section class="log">
+    <h2>메시지 로그</h2>
+    <pre id="log"></pre>
+  </section>
+</main>
 
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-<script>
-const statusEl = document.getElementById('status');
-const logEl = document.getElementById('log');
-
-function log(line) {
-  logEl.textContent += line + '\n';
-}
-
-const client = mqtt.connect('ws://localhost:9001/mqtt', {
-  clientId: 'browser-' + Math.random().toString(16).slice(2, 8),
-  username: 'testuser',
-  password: 'testpass',
-  clean: true,
-  reconnectPeriod: 2000,
-});
-
-client.on('connect', () => {
-  statusEl.textContent = '연결됨';
-  log('[connect] ok');
-  client.subscribe('sensors/#', { qos: 1 }, (err) => {
-    if (err) {
-      log('[subscribe] error: ' + err.message);
-    } else {
-      log('[subscribe] sensors/#');
-    }
-  });
-});
-
-client.on('message', (topic, payload) => {
-  log('[message] ' + topic + ' -> ' + payload.toString());
-});
-
-client.on('reconnect', () => {
-  statusEl.textContent = '재연결 중';
-});
-
-client.on('error', (err) => {
-  log('[error] ' + err.message);
-});
-</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
