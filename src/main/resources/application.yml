@@ -1,0 +1,6 @@
+mqtt:
+  url: tcp://localhost:1883
+  client-id: java-lab-spring
+  username: labuser
+  password: labpass
+  default-qos: 1
